@@ -34,7 +34,7 @@
   items.forEach(el => io.observe(el));
 
   // Gallery: show the first PREVIEW photos, "See more" reveals the rest
-  const PREVIEW = 6;
+  const PREVIEW = 5;
   const gallery = document.querySelector('.gallery');
   const moreBtn = document.querySelector('.gallery__more');
   const allPhotos = [...gallery.querySelectorAll('.gallery__item')];
