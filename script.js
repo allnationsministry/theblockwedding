@@ -33,39 +33,46 @@
   }), { threshold: 0.12 });
   items.forEach(el => io.observe(el));
 
-  // Gallery: show the first PREVIEW photos, "See more" reveals the rest
-  const PREVIEW = 5;
+  // Gallery: a preview of photos, "See more" reveals the rest.
+  // Desktop preview: 5 photos pinned [left, left, middle(feature), right, right].
+  // Small screens: the tall feature photo is skipped in the preview (it appears after "See more").
   const gallery = document.querySelector('.gallery');
   const moreBtn = document.querySelector('.gallery__more');
-  const allPhotos = [...gallery.querySelectorAll('.gallery__item')];
-
-  // Explicit masonry columns (CSS multi-column balances differently per browser).
-  // Desktop: the first five photos are pinned [left, left, middle, right, right]; the rest go to the shortest column.
+  const allPhotos = [...gallery.querySelectorAll('.gallery__item')];  // original order (used by the lightbox)
   const mq = window.matchMedia('(max-width: 820px)');
+  let extra = [];
   function layoutGallery() {
-    const n = mq.matches ? 2 : 3;
-    const pinned = mq.matches ? null : [0, 0, 1, 2, 2];
+    const small = mq.matches;
+    const n = small ? 2 : 3;
+    const feature = allPhotos.find(a => a.classList.contains('gallery__item--feature'));
+    const preview = small ? 4 : 5;
+    let order = allPhotos;
+    if (small && feature) {
+      order = allPhotos.filter(a => a !== feature);
+      order.splice(preview, 0, feature);
+    }
+    const pinned = small ? null : [0, 0, 1, 2, 2];
     const cols = Array.from({ length: n }, () => {
       const c = document.createElement('div'); c.className = 'gallery__col'; return c;
     });
     const heights = new Array(n).fill(0);
-    allPhotos.forEach((a, i) => {
+    order.forEach((a, i) => {
       const img = a.querySelector('img');
-      const ratio = a.classList.contains('gallery__item--feature') && !mq.matches ? 1 / 0.658 : img.height / img.width;
-      let k = pinned && i < pinned.length ? pinned[i] : heights.indexOf(Math.min(...heights));
+      const ratio = a === feature && !small ? 1 / 0.658 : img.height / img.width;
+      const k = pinned && i < pinned.length ? pinned[i] : heights.indexOf(Math.min(...heights));
       cols[k].appendChild(a); heights[k] += ratio;
+      a.classList.toggle('is-extra', i >= preview);
     });
     gallery.replaceChildren(...cols);
     gallery.classList.add('js-cols');
+    extra = order.slice(preview);
+    if (gallery.classList.contains('collapsed')) moreBtn.textContent = 'See more photos (' + extra.length + ')';
   }
-  mq.addEventListener('change', () => { if (gallery.classList.contains('js-cols')) layoutGallery(); });
-  if (allPhotos.length > PREVIEW) {
-    const extra = allPhotos.slice(PREVIEW);
-    extra.forEach(a => a.classList.add('is-extra'));
+  if (allPhotos.length > 5) {
     gallery.classList.add('collapsed');
     layoutGallery();
     moreBtn.hidden = false;
-    moreBtn.textContent = 'See more photos (' + extra.length + ')';
+    mq.addEventListener('change', layoutGallery);
     moreBtn.addEventListener('click', () => {
       const collapsing = !gallery.classList.contains('collapsed');
       gallery.classList.toggle('collapsed', collapsing);
