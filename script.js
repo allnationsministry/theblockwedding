@@ -33,19 +33,41 @@
   }), { threshold: 0.12 });
   items.forEach(el => io.observe(el));
 
-  // Gallery lightbox
+  // Gallery lightbox: click a photo, then use arrows / swipe / keyboard to browse
+  const photos = [...document.querySelectorAll('.gallery__item')];
   const lb = document.createElement('dialog');
   lb.className = 'lightbox';
-  lb.innerHTML = '<button aria-label="Close">&times;</button><img alt="">';
+  lb.innerHTML = '<button class="lb-close" aria-label="Close">&times;</button>' +
+    '<button class="lb-nav lb-prev" aria-label="Previous photo">&#8249;</button>' +
+    '<img alt=""><button class="lb-nav lb-next" aria-label="Next photo">&#8250;</button>' +
+    '<p class="lb-count"></p>';
   document.body.appendChild(lb);
-  document.querySelectorAll('.gallery__item').forEach(a => a.addEventListener('click', e => {
-    e.preventDefault();
-    const img = a.querySelector('img');
-    lb.querySelector('img').src = a.href;
-    lb.querySelector('img').alt = img.alt;
-    lb.showModal();
-  }));
-  lb.addEventListener('click', () => lb.close());
+  const lbImg = lb.querySelector('img'), lbCount = lb.querySelector('.lb-count');
+  let cur = 0;
+  const show = i => {
+    cur = (i + photos.length) % photos.length;
+    const img = photos[cur].querySelector('img');
+    lbImg.classList.remove('in');
+    lbImg.src = photos[cur].href; lbImg.alt = img.alt;
+    lbCount.textContent = (cur + 1) + ' / ' + photos.length;
+    lbImg.onload = () => lbImg.classList.add('in');
+  };
+  photos.forEach((a, i) => a.addEventListener('click', e => { e.preventDefault(); show(i); lb.showModal(); }));
+  lb.querySelector('.lb-prev').addEventListener('click', e => { e.stopPropagation(); show(cur - 1); });
+  lb.querySelector('.lb-next').addEventListener('click', e => { e.stopPropagation(); show(cur + 1); });
+  lb.querySelector('.lb-close').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', e => { if (e.target === lb || e.target === lbImg) lb.close(); });
+  lb.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(cur - 1);
+    if (e.key === 'ArrowRight') show(cur + 1);
+  });
+  let x0 = null;
+  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+  });
 
   // RSVP form — posts via fetch if action is a real URL, otherwise shows a placeholder message
   const form = document.getElementById('rsvp-form');
