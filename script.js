@@ -33,6 +33,20 @@
   }), { threshold: 0.12 });
   items.forEach(el => io.observe(el));
 
+  // Gallery lightbox
+  const lb = document.createElement('dialog');
+  lb.className = 'lightbox';
+  lb.innerHTML = '<button aria-label="Close">&times;</button><img alt="">';
+  document.body.appendChild(lb);
+  document.querySelectorAll('.gallery__item').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const img = a.querySelector('img');
+    lb.querySelector('img').src = a.href;
+    lb.querySelector('img').alt = img.alt;
+    lb.showModal();
+  }));
+  lb.addEventListener('click', () => lb.close());
+
   // RSVP form — posts via fetch if action is a real URL, otherwise shows a placeholder message
   const form = document.getElementById('rsvp-form');
   const status = document.getElementById('rsvp-status');

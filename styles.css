@@ -79,9 +79,14 @@ figcaption b{display:block;font-family:var(--serif);font-size:1.4rem;font-weight
 figcaption small{letter-spacing:.2em;text-transform:uppercase;font-size:.7rem;color:var(--muted)}
 
 /* Gallery */
-.gallery{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:240px;gap:14px;margin-top:20px}
-.ph,.gallery img{background:linear-gradient(135deg,var(--tint),var(--line));width:100%;height:100%;object-fit:cover}
-.tall{grid-row:span 2}.wide{grid-column:span 2}
+.gallery{columns:3;column-gap:14px;margin-top:20px}
+.gallery__item{display:block;break-inside:avoid;margin-bottom:14px;overflow:hidden;background:var(--tint)}
+.gallery__item img{display:block;width:100%;height:auto;transition:transform .6s}
+.gallery__item:hover img{transform:scale(1.03)}
+.lightbox{border:0;background:rgba(15,18,14,.94);max-width:none;max-height:none;width:100vw;height:100vh;padding:0;overflow:hidden}
+.lightbox::backdrop{background:rgba(15,18,14,.94)}
+.lightbox img{position:absolute;inset:0;margin:auto;max-width:94vw;max-height:92vh}
+.lightbox button{position:absolute;top:18px;right:24px;background:none;border:0;color:#fff;font-size:2.4rem;cursor:pointer;line-height:1}
 
 /* Form */
 .form{display:grid;gap:20px;text-align:left;margin-top:36px}
@@ -121,8 +126,8 @@ details p{margin-top:12px;color:var(--muted)}
   .nav__links.open{display:flex}
   .nav__links a,.nav.scrolled .nav__links a{color:var(--ink);padding:16px;width:100%;text-align:center;border-top:1px solid var(--line)}
   .nav .nav__cta{border:0;border-top:1px solid var(--line)}
-  .gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:180px}
-  .wide{grid-column:span 2}
+  .gallery{columns:2;column-gap:10px}
+  .gallery__item{margin-bottom:10px}
 }
 
 /* Hero on small screens: centered text above the couple */
