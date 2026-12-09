@@ -38,10 +38,32 @@
   const gallery = document.querySelector('.gallery');
   const moreBtn = document.querySelector('.gallery__more');
   const allPhotos = [...gallery.querySelectorAll('.gallery__item')];
+
+  // Explicit masonry columns (CSS multi-column balances differently per browser).
+  // Desktop: the first five photos are pinned [left, left, middle, right, right]; the rest go to the shortest column.
+  const mq = window.matchMedia('(max-width: 820px)');
+  function layoutGallery() {
+    const n = mq.matches ? 2 : 3;
+    const pinned = mq.matches ? null : [0, 0, 1, 2, 2];
+    const cols = Array.from({ length: n }, () => {
+      const c = document.createElement('div'); c.className = 'gallery__col'; return c;
+    });
+    const heights = new Array(n).fill(0);
+    allPhotos.forEach((a, i) => {
+      const img = a.querySelector('img');
+      const ratio = a.classList.contains('gallery__item--feature') && !mq.matches ? 1 / 0.658 : img.height / img.width;
+      let k = pinned && i < pinned.length ? pinned[i] : heights.indexOf(Math.min(...heights));
+      cols[k].appendChild(a); heights[k] += ratio;
+    });
+    gallery.replaceChildren(...cols);
+    gallery.classList.add('js-cols');
+  }
+  mq.addEventListener('change', () => { if (gallery.classList.contains('js-cols')) layoutGallery(); });
   if (allPhotos.length > PREVIEW) {
     const extra = allPhotos.slice(PREVIEW);
     extra.forEach(a => a.classList.add('is-extra'));
     gallery.classList.add('collapsed');
+    layoutGallery();
     moreBtn.hidden = false;
     moreBtn.textContent = 'See more photos (' + extra.length + ')';
     moreBtn.addEventListener('click', () => {
@@ -54,7 +76,7 @@
   }
 
   // Gallery lightbox: click a photo, then use arrows / swipe / keyboard to browse
-  const photos = [...document.querySelectorAll('.gallery__item')];
+  const photos = allPhotos;  // original order, independent of column layout
   const lb = document.createElement('dialog');
   lb.className = 'lightbox';
   lb.innerHTML = '<button class="lb-close" aria-label="Close">&times;</button>' +
