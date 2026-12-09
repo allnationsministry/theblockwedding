@@ -33,6 +33,26 @@
   }), { threshold: 0.12 });
   items.forEach(el => io.observe(el));
 
+  // Gallery: show the first PREVIEW photos, "See more" reveals the rest
+  const PREVIEW = 6;
+  const gallery = document.querySelector('.gallery');
+  const moreBtn = document.querySelector('.gallery__more');
+  const allPhotos = [...gallery.querySelectorAll('.gallery__item')];
+  if (allPhotos.length > PREVIEW) {
+    const extra = allPhotos.slice(PREVIEW);
+    extra.forEach(a => a.classList.add('is-extra'));
+    gallery.classList.add('collapsed');
+    moreBtn.hidden = false;
+    moreBtn.textContent = 'See more photos (' + extra.length + ')';
+    moreBtn.addEventListener('click', () => {
+      const collapsing = !gallery.classList.contains('collapsed');
+      gallery.classList.toggle('collapsed', collapsing);
+      extra.forEach(a => a.classList.toggle('pop', !collapsing));
+      moreBtn.textContent = collapsing ? 'See more photos (' + extra.length + ')' : 'Show fewer photos';
+      if (collapsing) gallery.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   // Gallery lightbox: click a photo, then use arrows / swipe / keyboard to browse
   const photos = [...document.querySelectorAll('.gallery__item')];
   const lb = document.createElement('dialog');
